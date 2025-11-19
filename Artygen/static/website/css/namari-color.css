@@ -15,34 +15,36 @@
 
 
 body {
-    background:#fff;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
 }
 
 
 /* Default Link Color */
 
 a, .la-ball-triangle-path {
-    color:#d2b356;
+    color:#6366f1;
 }
 
 a:hover, #header.nav-solid nav a:hover {
-    color:#d2b356;
+    color:#818cf8;
 }
 
 /* Default Icon Color */
 
 .icon i {
-    color:#d2b356;
+    color:#06b6d4;
 }
 
 /* Border Color */
 
 #banner .section-heading:before, .testimonial.classic footer:before {
-    background: #d2b356;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
 }
 
 .pricing-block-content:hover {
-    border-color:#d2b356;
+    border-color:#6366f1;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 }
 
 
@@ -68,8 +70,8 @@ a:hover, #header.nav-solid nav a:hover {
 /* Navigation Active State */
 
 #header.nav-solid .active {
-    color: #d2b356;
-    border-color: #d2b356;
+    color: #6366f1;
+    border-color: #6366f1;
 }    
 
 
@@ -82,7 +84,7 @@ a:hover, #header.nav-solid nav a:hover {
 /* Primary Background and Text Colors */
 
 .primary-color, .featured .pricing {
-    background-color:#d2b356;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
 }
 
 .primary-color, .primary-color .section-title, .primary-color .section-subtitle, .featured .pricing, .featured .pricing p {
@@ -90,7 +92,7 @@ a:hover, #header.nav-solid nav a:hover {
 }
 
 .section-heading h2:after {
-    background:#d2b356;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
     content:"";
     display:block;
     width:30px;
@@ -135,10 +137,10 @@ a:hover, #header.nav-solid nav a:hover {
 
 
 body {
-    font-family: 'Open Sans', sans-serif, Arial, Helvetica;
+    font-family: 'Inter', 'Open Sans', sans-serif, Arial, Helvetica;
     font-size:15px;
     font-weight:normal;
-    color:#111;
+    color:#f8fafc;
 }
 
 /* Logo, if you are using Fonts as Logo and not image
@@ -279,8 +281,9 @@ h6 {
 /* Button Hover Color */
 
 .button:hover,  input[type="submit"]:hover {
-    border-color:#d2b356;
-    color:#d2b356;
+    border-color:#6366f1;
+    color:#6366f1;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
 }
 
 
@@ -306,8 +309,10 @@ h6 {
 /* Button Hover Color */
 
 #banner .button:hover {
-    color:#d2b356;
-    border-color:#d2b356;
+    color:#6366f1;
+    border-color:#6366f1;
+    background: rgba(99, 102, 241, 0.1);
+    transform: translateY(-2px);
 }
 
 
