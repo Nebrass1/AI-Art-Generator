@@ -13,7 +13,7 @@ print("TEST DE L'API HUGGING FACE POUR GÉNÉRATION D'IMAGES")
 print("=" * 60)
 
 # Lire le token depuis .env
-token = os.getenv("HF_TOKEN", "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")
+token = os.getenv("HF_TOKEN", "your_huggingface_token_here")
 
 print(f"\n📝 Token utilisé: {token[:15]}...")
 
