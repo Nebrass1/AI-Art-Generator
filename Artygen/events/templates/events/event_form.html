@@ -111,14 +111,24 @@
                     <textarea name="description" id="id_description" class="form-control" placeholder="Enter a description" required>{{ form.description.value|default_if_none:'' }}</textarea>
                 </div>
                 <small class="form-text text-muted">
-                    <button type="button" id="generate-description-btn" class="btn btn-outline-primary btn-sm mt-2">
-                        <i class="fas fa-magic"></i> Generate with AI
-                    </button>
-                    <select id="description-tone" class="form-control form-control-sm d-inline-block w-auto ml-2">
-                        <option value="professional">Professional</option>
-                        <option value="casual">Casual</option>
-                        <option value="creative">Creative</option>
-                    </select>
+                    <div class="ai-generation-controls mt-2">
+                        <button type="button" id="generate-description-btn" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-magic"></i> Generate Text Only
+                        </button>
+                        <button type="button" id="generate-multimodal-btn" class="btn btn-outline-success btn-sm ml-2">
+                            <i class="fas fa-robot"></i> 🎨 Generate Text + Image
+                        </button>
+                        <select id="description-tone" class="form-control form-control-sm d-inline-block w-auto ml-2">
+                            <option value="professional">Professional</option>
+                            <option value="casual">Casual</option>
+                            <option value="creative">Creative</option>
+                        </select>
+                    </div>
+                    <div id="generation-status" class="mt-2" style="display: none;">
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-spinner fa-spin"></i> <span id="generation-message">Generating...</span>
+                        </div>
+                    </div>
                 </small>
             </div>
 
@@ -257,6 +267,109 @@
                     complete: function() {
                         // Réactiver le bouton
                         btn.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+
+            // NEW: Multi-modal generation (Text + Image)
+            $('#generate-multimodal-btn').click(function() {
+                const btn = $(this);
+                const originalText = btn.html();
+                const statusDiv = $('#generation-status');
+                const statusMessage = $('#generation-message');
+                
+                // Récupérer les valeurs du formulaire
+                const title = $('#id_title').val();
+                const eventType = $('#id_event_type').val();
+                const location = $('#id_location').val();
+                const date = $('#id_date').val();
+                const capacity = $('#id_capacity').val();
+                const tone = $('#description-tone').val();
+                
+                // Validation basique
+                if (!title || !eventType) {
+                    alert('Please enter at least the title and event type for multi-modal generation.');
+                    return;
+                }
+                
+                // Afficher le statut et désactiver le bouton
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Generating...');
+                statusDiv.show();
+                statusMessage.html('🤖 Generating description and image... This may take 30-60 seconds.');
+                
+                // Faire l'appel AJAX pour la génération multi-modale
+                $.ajax({
+                    url: '{% url "generate_multimodal_event" %}',
+                    type: 'POST',
+                    data: {
+                        'title': title,
+                        'event_type': eventType,
+                        'location': location,
+                        'date': date,
+                        'capacity': capacity,
+                        'tone': tone,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    timeout: 120000, // 2 minutes timeout for AI generation
+                    success: function(response) {
+                        if (response.overall_success) {
+                            // Both text and image generated successfully
+                            $('#id_description').val(response.description);
+                            statusMessage.html('✅ Both description and image generated successfully! Image will be applied when you save the event.');
+                            
+                            // Store image data for form submission (you might want to handle this differently)
+                            if (response.image_generated) {
+                                $('#multimodal-image-data').remove(); // Remove any existing
+                                $('<input>').attr({
+                                    type: 'hidden',
+                                    id: 'multimodal-image-data',
+                                    name: 'generated_image_filename',
+                                    value: response.image_filename
+                                }).appendTo('form');
+                            }
+                        } else {
+                            // Partial success or failure
+                            let message = '';
+                            if (response.text_success && response.description) {
+                                $('#id_description').val(response.description);
+                                message += '✅ Description generated successfully. ';
+                            }
+                            if (response.image_success) {
+                                message += '✅ Image generated successfully. ';
+                            }
+                            if (!response.text_success) {
+                                message += '❌ Text generation failed. ';
+                            }
+                            if (!response.image_success) {
+                                if (response.image_warning) {
+                                    message += '⏳ ' + response.image_warning;
+                                } else if (response.image_error) {
+                                    message += '⚠️ Image: ' + response.image_error;
+                                } else {
+                                    message += '⚠️ Image generation failed. ';
+                                }
+                            }
+                            if (response.error) {
+                                message += '❌ ' + response.error;
+                            }
+                            statusMessage.html(message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        if (status === 'timeout') {
+                            statusMessage.html('⏰ Generation timeout. The AI model might be busy. Please try again.');
+                        } else {
+                            statusMessage.html('❌ Connection error: ' + error);
+                        }
+                        console.error('Multi-modal AJAX Error:', error);
+                    },
+                    complete: function() {
+                        // Réactiver le bouton
+                        btn.prop('disabled', false).html(originalText);
+                        // Auto-hide status after 10 seconds
+                        setTimeout(function() {
+                            statusDiv.fadeOut();
+                        }, 10000);
                     }
                 });
             });

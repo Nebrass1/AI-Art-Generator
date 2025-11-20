@@ -26,41 +26,70 @@ except ImportError:
 API_URL = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
 HF_TOKEN = HUGGINGFACE_TOKEN
 
-def query(payload):
-    """Send a request to the Hugging Face API to generate an image"""
+def query_huggingface(payload):
+    """Try HuggingFace API first"""
     headers = {"Authorization": f"Bearer {HF_TOKEN}"}
     
     try:
-        response = requests.post(API_URL, headers=headers, json=payload, timeout=120)
-        print("Status Code:", response.status_code)
-        print("Response:", response.text[:200] if response.status_code != 200 else "Image OK")
+        response = requests.post(API_URL, headers=headers, json=payload, timeout=60)
+        print("HuggingFace Status Code:", response.status_code)
         
-        if response.status_code == 503:
-            # The model is loading
-            raise Exception("⏳ The AI model is loading. Please try again in 30 seconds.")
-        
-        if response.status_code == 401:
-            raise Exception("🔑 Invalid API token. Please configure a new Hugging Face token in the .env file (HF_TOKEN)")
-        
-        if response.status_code == 404:
-            raise Exception("❌ The AI model is not accessible. Please check the API configuration.")
-        
-        if response.status_code != 200:
-            error_text = response.text
-            if "error" in error_text.lower():
-                raise Exception(f"API Error: {error_text[:200]}")
-            raise Exception(f"Error {response.status_code}: Unable to generate image. Please try again later.")
-        
-        return response.content
-    
-    except requests.exceptions.Timeout:
-        raise Exception("⏱️ Timeout exceeded. The server is taking too long to respond. Please try again.")
-    except requests.exceptions.ConnectionError:
-        raise Exception("🌐 Connection error. Please check your internet connection.")
+        if response.status_code == 200:
+            return response.content
+        elif response.status_code == 402:
+            # Credit limit reached
+            raise Exception("HuggingFace credits exhausted")
+        elif response.status_code == 503:
+            raise Exception("Model loading")
+        else:
+            raise Exception(f"HuggingFace error: {response.status_code}")
+            
     except Exception as e:
-        if "Token" in str(e) or "401" in str(e):
-            raise Exception("🔑 Invalid or expired API token. Get a new token at: https://huggingface.co/settings/tokens")
+        print(f"HuggingFace failed: {e}")
         raise
+
+def query_pollinations(prompt):
+    """Fallback to free Pollinations.ai service"""
+    try:
+        import urllib.parse
+        
+        # Pollinations.ai - Free AI image generation
+        base_url = "https://image.pollinations.ai/prompt/"
+        encoded_prompt = urllib.parse.quote(prompt)
+        params = "?width=800&height=800&model=flux&enhance=true"
+        full_url = f"{base_url}{encoded_prompt}{params}"
+        
+        print(f"Trying Pollinations.ai: {full_url[:100]}...")
+        response = requests.get(full_url, timeout=60)
+        
+        if response.status_code == 200 and len(response.content) > 1000:
+            print(f"✅ Pollinations.ai success: {len(response.content)} bytes")
+            return response.content
+        else:
+            raise Exception(f"Pollinations error: {response.status_code}")
+            
+    except Exception as e:
+        print(f"Pollinations.ai failed: {e}")
+        raise
+
+def query(payload):
+    """Generate image with fallback system: HuggingFace -> Pollinations.ai"""
+    prompt = payload.get("inputs", "")
+    
+    # Try HuggingFace first
+    try:
+        return query_huggingface(payload)
+    except Exception as hf_error:
+        print(f"HuggingFace failed: {hf_error}")
+        
+        # Try Pollinations.ai as fallback
+        try:
+            return query_pollinations(prompt)
+        except Exception as pol_error:
+            print(f"Pollinations.ai failed: {pol_error}")
+            
+            # If all services fail
+            raise Exception("🚫 All AI image services are temporarily unavailable. Please try again later.")
 
 def generate_image(request):
     if request.method == 'POST':

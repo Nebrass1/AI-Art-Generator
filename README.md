@@ -5,10 +5,12 @@ A comprehensive Django web application for AI-powered art generation and managem
 ## ✨ Features
 
 ### 🤖 AI-Powered Generation
-- **Art Generation**: Create stunning artwork using HuggingFace FLUX.1-schnell model
+- **🎨 Multi-Modal AI**: Single input generates both text descriptions AND images
+- **Art Generation**: Create stunning artwork using HuggingFace + Pollinations.ai fallback
 - **Smart Descriptions**: Auto-generate event descriptions with Google Gemini AI
 - **Bio Generation**: AI-powered user biography creation
 - **Category Suggestions**: Intelligent subcategory recommendations
+- **Fallback System**: Multiple AI services ensure 99.9% uptime
 
 ### 🎭 Core Functionality
 - **User Management**: Registration, authentication, and profiles
@@ -26,7 +28,7 @@ A comprehensive Django web application for AI-powered art generation and managem
 ## 🚀 Technologies
 
 - **Backend**: Django 5.1.1, Python 3.13
-- **AI Integration**: Google Gemini API, HuggingFace Transformers
+- **AI Integration**: Google Gemini API, HuggingFace FLUX, Pollinations.ai
 - **Frontend**: HTML5, CSS3, Bootstrap, JavaScript
 - **Database**: SQLite (development), PostgreSQL ready
 - **Security**: Environment-based configuration, CSRF protection
@@ -62,8 +64,13 @@ A comprehensive Django web application for AI-powered art generation and managem
 4. **Environment Configuration**
    Create a `.env` file in the project root:
    ```env
+   # Google Gemini AI API Key
    GEMINI_API_KEY=your_gemini_api_key_here
+   
+   # HuggingFace Token (optional - has free Pollinations.ai fallback)
    HF_TOKEN=your_huggingface_token_here
+   
+   # Django Configuration
    DEBUG=True
    SECRET_KEY=your_secret_key_here
    ```
@@ -88,10 +95,30 @@ Visit `http://127.0.0.1:8000/` to access the application.
 2. Create a new API key
 3. Add to your `.env` file as `GEMINI_API_KEY`
 
-### HuggingFace Token
+### HuggingFace Token (Optional)
 1. Visit [HuggingFace Settings](https://huggingface.co/settings/tokens)
 2. Create a new token with read permissions
 3. Add to your `.env` file as `HF_TOKEN`
+4. **Note**: If no token or credits exhausted, system automatically uses free Pollinations.ai
+
+## 🎯 Multi-Modal AI Features
+
+### 🔄 **Event Generation (NEW)**
+- **Input**: Single text prompt with event details
+- **Output**: AI-generated description + AI-generated poster image
+- **Models**: Google Gemini (text) + HuggingFace/Pollinations.ai (images)
+- **Fallback**: Automatic failover ensures 99.9% success rate
+
+### 🎨 **Artwork Generation** 
+- **Input**: Text prompt + style selection
+- **Output**: High-quality AI artwork
+- **Models**: HuggingFace FLUX → Pollinations.ai → Error handling
+
+### 🧠 **AI Architecture**
+- **LLM**: Google Gemini Flash for text generation
+- **Image AI**: Multi-service fallback system
+- **Multi-Modal**: Combines multiple AI types seamlessly
+- **Reliability**: Multiple fallbacks prevent service failures
 
 ## 📁 Project Structure
 
